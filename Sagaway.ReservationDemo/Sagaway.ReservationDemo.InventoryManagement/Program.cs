@@ -8,8 +8,12 @@ using System.Globalization;
 using System.Net;
 using OpenTelemetry.Trace;
 using OpenTelemetry.Resources;
+using Microsoft.ApplicationInsights.Extensibility;
 
 var builder = WebApplication.CreateBuilder(args);
+
+//Application Insights
+builder.Services.AddApplicationInsightsTelemetry();
 
 
 builder.Logging.ClearProviders();
@@ -99,7 +103,7 @@ app.MapPost("/inventory-queue", async (
     }
     catch (Exception e)
     {
-       logger.LogInformation(e, "Order id {orderId} is not exist", orderId);
+        logger.LogInformation(e, "Order id {orderId} is not exist", orderId);
     }
 
     //supporting out-of-order message
@@ -240,7 +244,7 @@ app.MapPost("/inventory-queue", async (
 
     async Task CancelCarReservationAsync()
     {
-       //get the number of car reserved in the class
+        //get the number of car reserved in the class
         var (carClassState, carClassEtag) = await daprClient.GetStateAndETagAsync<int>("statestore", request.CarClass);
 
         // Cancel the reservation
@@ -289,7 +293,7 @@ app.MapPost("/inventory-queue", async (
     .WithOpenApi();
 
 app.MapGet("/reservation-state/{orderId}", async (
-        [FromRoute] Guid orderId, 
+        [FromRoute] Guid orderId,
         [FromServices] DaprClient daprClient,
         [FromServices] ILogger<Program> logger) =>
 {
@@ -441,7 +445,7 @@ app.MapPost("/car-inventory", async (
         }
         else
         {
-             logger.LogInformation("Car class {CarClass} already exists in index '{IndexKey}'", carClass, carClassIndexKey);
+            logger.LogInformation("Car class {CarClass} already exists in index '{IndexKey}'", carClass, carClassIndexKey);
         }
 
         // Execute the transaction
